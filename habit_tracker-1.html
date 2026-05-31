@@ -1,0 +1,1272 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Habit Tracker - January</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&family=Exo+2:wght@300;400;500;600;700&display=swap');
+
+  :root {
+    --bg:       #1e1e1e;
+    --panel:    #2a2a2a;
+    --card:     #303030;
+    --border:   #444;
+    --gold:     #c8a84b;
+    --gold2:    #e8c87a;
+    --green:    #5a8a50;
+    --green2:   #72b060;
+    --text:     #e0e0e0;
+    --muted:    #888;
+    --red:      #c05050;
+    --blue:     #5080c0;
+    --accent1:  #507060;
+    --accent2:  #506070;
+    --accent3:  #705060;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Exo 2', sans-serif;
+    font-size: 12px;
+    min-height: 100vh;
+    padding: 8px;
+    overflow-x: auto;
+  }
+
+  /* ── WRAPPER ── */
+  .wrapper {
+    display: grid;
+    grid-template-columns: 1fr 1fr 160px;
+    grid-template-rows: auto;
+    gap: 6px;
+    min-width: 1100px;
+  }
+
+  /* ── HEADER BLOCK ── */
+  .header-block {
+    background: var(--panel);
+    border: 2px solid var(--gold);
+    border-radius: 4px;
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .header-block h1 {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--gold);
+    letter-spacing: 2px;
+    text-align: center;
+    line-height: 1.1;
+  }
+  .header-block h2 {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--gold2);
+    text-align: center;
+    letter-spacing: 1px;
+  }
+  .cal-settings {
+    margin-top: 8px;
+    border-top: 1px solid var(--border);
+    padding-top: 6px;
+  }
+  .cal-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 4px;
+  }
+  .cal-label {
+    font-size: 10px;
+    color: var(--muted);
+    font-family: 'Share Tech Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .cal-val {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 2px 8px;
+    font-size: 11px;
+    color: var(--text);
+    font-family: 'Share Tech Mono', monospace;
+    cursor: pointer;
+    outline: none;
+    color: var(--gold);
+  }
+  .cal-val:focus { border-color: var(--gold); }
+
+  /* ── CHART PANELS ── */
+  .chart-panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+  }
+  .chart-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gold);
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+  canvas { width: 100% !important; }
+
+  /* ── GOAL PANEL ── */
+  .goal-panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 8px;
+    display: grid;
+    grid-template-rows: 1fr 1fr 1fr;
+    gap: 4px;
+  }
+  .goal-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--card);
+    border-radius: 3px;
+    padding: 4px 8px;
+    border-left: 3px solid var(--gold);
+  }
+  .goal-label { color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: 1px; }
+  .goal-val { font-family: 'Rajdhani', sans-serif; font-size: 20px; font-weight: 700; color: var(--gold2); }
+
+  /* ── OVERALL STATS ── */
+  .overall-panel {
+    background: var(--panel);
+    border: 1px solid var(--gold);
+    border-radius: 4px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .overall-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    text-align: center;
+    margin-bottom: 6px;
+    letter-spacing: 1px;
+    background: var(--card);
+    width: 100%;
+    padding: 3px;
+    border-radius: 3px;
+  }
+
+  /* ── MAIN TRACKER GRID ── */
+  .tracker-section {
+    grid-column: 1 / -1;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: auto;
+  }
+
+  .tracker-table {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 900px;
+  }
+
+  .tracker-table th, .tracker-table td {
+    border: 1px solid #3a3a3a;
+    text-align: center;
+    padding: 0;
+    height: 22px;
+    white-space: nowrap;
+  }
+
+  /* Week group headers */
+  .week-header {
+    background: #3d3520;
+    color: var(--gold);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    height: 20px;
+    border-bottom: 1px solid var(--gold);
+  }
+
+  /* "My Habits" corner */
+  .corner-cell {
+    background: #252525;
+    color: var(--gold);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    width: 160px;
+    min-width: 160px;
+    border-right: 2px solid var(--gold);
+    padding: 0 6px;
+  }
+
+  /* Day of week */
+  .dow-cell {
+    font-size: 9px;
+    font-weight: 600;
+    font-family: 'Share Tech Mono', monospace;
+    height: 18px;
+    width: 20px;
+    min-width: 18px;
+  }
+  .dow-weekend { background: #363020; color: var(--gold); }
+  .dow-weekday { background: #2c2c2c; color: #aaa; }
+
+  /* Date number */
+  .date-cell {
+    font-size: 9px;
+    font-family: 'Share Tech Mono', monospace;
+    background: #222;
+    color: #ccc;
+    height: 16px;
+  }
+
+  /* Habit name */
+  .habit-name {
+    font-size: 11px;
+    padding: 0 6px;
+    text-align: left;
+    font-weight: 500;
+    border-right: 2px solid var(--border);
+    cursor: default;
+    transition: opacity .15s;
+    height: 22px;
+    letter-spacing: .2px;
+  }
+
+  /* Checkbox cell */
+  .check-cell {
+    width: 20px;
+    min-width: 18px;
+    cursor: pointer;
+    font-size: 11px;
+    transition: background .1s;
+    user-select: none;
+    height: 22px;
+  }
+  .check-cell.checked {
+    background: var(--green);
+    color: #fff;
+    font-weight: 700;
+  }
+  .check-cell.unchecked {
+    background: #282828;
+    color: #555;
+  }
+  .check-cell:hover { filter: brightness(1.3); }
+
+  /* Alt row */
+  .row-alt .habit-name,
+  .row-alt .check-cell.unchecked { background: #2e2e2e; }
+
+  /* ── BOTTOM ROW: Mental State + Analysis ── */
+  .bottom-section {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  .mental-panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 8px;
+  }
+
+  .mental-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gold);
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+    text-align: center;
+    background: #3d3520;
+    padding: 3px;
+    border-radius: 3px;
+  }
+
+  .mood-row {
+    display: flex;
+    gap: 2px;
+    margin-bottom: 3px;
+    align-items: center;
+  }
+  .mood-label {
+    font-size: 10px;
+    color: var(--muted);
+    font-family: 'Share Tech Mono', monospace;
+    width: 72px;
+    flex-shrink: 0;
+    text-align: right;
+    padding-right: 6px;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+  }
+  .mood-val {
+    flex: 1;
+    height: 22px;
+    background: var(--card);
+    border: 1px solid #3a3a3a;
+    border-radius: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-family: 'Share Tech Mono', monospace;
+    color: var(--gold);
+    cursor: pointer;
+    transition: background .1s;
+  }
+  .mood-val:hover { background: #404040; }
+
+  /* ── ANALYSIS PANEL ── */
+  .analysis-panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 8px;
+    overflow: auto;
+  }
+
+  .analysis-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gold);
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+    text-align: center;
+    background: #3d3520;
+    padding: 3px;
+    border-radius: 3px;
+  }
+
+  .analysis-table {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 10px;
+  }
+  .analysis-table th {
+    background: #383828;
+    color: var(--gold);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px;
+    padding: 3px 5px;
+    border: 1px solid #444;
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+  }
+  .analysis-table td {
+    padding: 2px 5px;
+    border: 1px solid #363636;
+    text-align: center;
+    font-family: 'Share Tech Mono', monospace;
+    color: #ccc;
+    height: 20px;
+  }
+  .analysis-table tr:nth-child(odd) td { background: #2a2a2a; }
+  .analysis-table tr:nth-child(even) td { background: #2e2e2e; }
+
+  .progress-bar-cell { text-align: left !important; padding: 2px 4px !important; }
+  .progress-bar-inner {
+    height: 10px;
+    border-radius: 2px;
+    background: var(--gold);
+    transition: width .4s ease;
+  }
+  .progress-bar-bg {
+    height: 10px;
+    background: #222;
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .pct-cell { color: var(--gold2) !important; font-weight: 600; }
+
+  /* ── TOP 10 PANEL ── */
+  .top10-panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 8px;
+    grid-column: 1;
+  }
+  .top10-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text);
+    text-align: center;
+    background: #3d3520;
+    padding: 3px;
+    border-radius: 3px;
+    margin-bottom: 5px;
+    letter-spacing: 1px;
+  }
+  .top10-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 4px;
+    border-radius: 2px;
+    margin-bottom: 2px;
+  }
+  .top10-row:nth-child(odd) { background: #2a2a2a; }
+  .top10-row:nth-child(even) { background: #2e2e2e; }
+  .top10-num {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--gold);
+    font-weight: 700;
+    width: 16px;
+    flex-shrink: 0;
+    text-align: center;
+  }
+  .top10-name {
+    font-size: 10px;
+    color: #ccc;
+    flex: 1;
+  }
+  .top10-cnt {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--green2);
+    font-weight: 700;
+    width: 22px;
+    text-align: right;
+  }
+
+  /* ── SECTION TITLES ── */
+  .section-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    background: #3d3520;
+    border-bottom: 1px solid var(--gold);
+  }
+  .section-bar span {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--gold);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* ── STATS SUMMARY ROW ── */
+  .stats-row {
+    grid-column: 1 / -1;
+    display: flex;
+    gap: 6px;
+  }
+  .stat-box {
+    flex: 1;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 6px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .stat-box.gold-border { border-color: var(--gold); }
+  .stat-num {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--gold2);
+    line-height: 1;
+  }
+  .stat-lbl {
+    font-size: 9px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-family: 'Share Tech Mono', monospace;
+  }
+
+  /* ── DONUT ── */
+  #donutCanvas { max-width: 120px; max-height: 120px; }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: #222; }
+  ::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 3px; }
+
+  /* ── HABIT COLOR CLASSES ── */
+  .hc0  { background: #3a5434 !important; }
+  .hc1  { background: #304a54 !important; }
+  .hc2  { background: #544a30 !important; }
+  .hc3  { background: #304050 !important; }
+  .hc4  { background: #543030 !important; }
+  .hc5  { background: #485434 !important; }
+  .hc6  { background: #303e54 !important; }
+  .hc7  { background: #543040 !important; }
+  .hc8  { background: #343454 !important; }
+  .hc9  { background: #504e30 !important; }
+  .hc10 { background: #305252 !important; }
+  .hc11 { background: #385434 !important; }
+
+  /* ── EDIT MODAL ── */
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,.7);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-overlay.active { display: flex; }
+  .modal {
+    background: var(--panel);
+    border: 2px solid var(--gold);
+    border-radius: 8px;
+    padding: 20px;
+    min-width: 280px;
+  }
+  .modal h3 {
+    font-family: 'Rajdhani', sans-serif;
+    color: var(--gold);
+    font-size: 16px;
+    margin-bottom: 12px;
+    letter-spacing: 1px;
+  }
+  .modal input, .modal select {
+    width: 100%;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text);
+    padding: 6px 8px;
+    font-size: 12px;
+    margin-bottom: 8px;
+    font-family: 'Exo 2', sans-serif;
+    outline: none;
+  }
+  .modal input:focus, .modal select:focus { border-color: var(--gold); }
+  .modal-btns { display: flex; gap: 8px; margin-top: 4px; }
+  .btn {
+    flex: 1;
+    padding: 7px;
+    border: none;
+    border-radius: 4px;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: filter .15s;
+  }
+  .btn:hover { filter: brightness(1.2); }
+  .btn-gold { background: var(--gold); color: #1e1e1e; }
+  .btn-gray { background: #444; color: var(--text); }
+  .btn-red  { background: var(--red); color: #fff; }
+
+  /* ── TOOLTIP ── */
+  [data-tip] { position: relative; }
+  [data-tip]:hover::after {
+    content: attr(data-tip);
+    position: absolute;
+    bottom: 110%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #111;
+    color: var(--gold);
+    border: 1px solid var(--gold);
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-size: 10px;
+    white-space: nowrap;
+    z-index: 99;
+    pointer-events: none;
+    font-family: 'Share Tech Mono', monospace;
+  }
+
+  /* ── ADD HABIT BTN ── */
+  .add-habit-btn {
+    background: transparent;
+    border: 1px dashed var(--gold);
+    color: var(--gold);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    padding: 4px 10px;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: all .15s;
+    margin: 4px 6px;
+  }
+  .add-habit-btn:hover { background: var(--gold); color: #1e1e1e; }
+
+  /* ── MONTH NAV ── */
+  .month-nav { display: flex; align-items: center; gap: 6px; }
+  .nav-btn {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--gold);
+    border-radius: 3px;
+    padding: 2px 7px;
+    cursor: pointer;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    transition: background .15s;
+  }
+  .nav-btn:hover { background: var(--gold); color: #1e1e1e; }
+
+  /* mood chart container */
+  .mood-chart-wrap { height: 120px; position: relative; }
+</style>
+</head>
+<body>
+
+<div class="wrapper" id="app">
+
+  <!-- ── ROW 1: Header | Daily Chart | Weekly Chart | Goal | Overall ── -->
+  <div class="header-block" style="grid-column:1; grid-row:1;">
+    <div class="month-nav" style="justify-content:center; margin-bottom:6px;">
+      <button class="nav-btn" onclick="changeMonth(-1)">◀</button>
+      <div>
+        <div style="font-family:'Rajdhani',sans-serif;font-size:22px;font-weight:700;color:var(--gold);text-align:center;letter-spacing:2px;">HABIT TRACKER</div>
+        <div style="font-family:'Rajdhani',sans-serif;font-size:14px;color:var(--gold2);text-align:center;letter-spacing:1px;" id="monthTitle">- January -</div>
+      </div>
+      <button class="nav-btn" onclick="changeMonth(1)">▶</button>
+    </div>
+    <div class="cal-settings">
+      <div class="cal-row">
+        <span class="cal-label">YEAR</span>
+        <select class="cal-val" id="yearSel" onchange="rebuildMonth()">
+          <option>2025</option><option selected>2026</option><option>2027</option>
+        </select>
+      </div>
+      <div class="cal-row">
+        <span class="cal-label">MONTH</span>
+        <select class="cal-val" id="monthSel" onchange="rebuildMonth()">
+          <option value="0">January</option><option value="1">February</option>
+          <option value="2">March</option><option value="3">April</option>
+          <option value="4">May</option><option value="5">June</option>
+          <option value="6">July</option><option value="7">August</option>
+          <option value="8">September</option><option value="9">October</option>
+          <option value="10">November</option><option value="11">December</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="chart-panel" style="grid-column:2; grid-row:1;">
+    <div class="chart-title">📈 Daily Progress</div>
+    <canvas id="dailyChart" height="90"></canvas>
+  </div>
+
+  <div class="chart-panel" style="grid-column:3; grid-row:1;">
+    <div class="chart-title">📊 Weekly Progress</div>
+    <canvas id="weeklyChart" height="90"></canvas>
+  </div>
+
+  <!-- Goal + Overall side panel occupies col 4 row 1+2 -->
+  <div style="grid-column:4 / span 1; grid-row:1 / span 2; display:flex; flex-direction:column; gap:6px;">
+    <div class="goal-panel">
+      <div class="goal-row">
+        <span class="goal-label">Goal</span>
+        <span class="goal-val" id="statGoal">372</span>
+      </div>
+      <div class="goal-row" style="border-left-color:var(--green2);">
+        <span class="goal-label">Completed</span>
+        <span class="goal-val" style="color:var(--green2);" id="statDone">296</span>
+      </div>
+      <div class="goal-row" style="border-left-color:#c05050;">
+        <span class="goal-label">Left</span>
+        <span class="goal-val" style="color:#e07070;" id="statLeft">76</span>
+      </div>
+    </div>
+    <div class="overall-panel">
+      <div class="overall-title">Overall Stats</div>
+      <canvas id="donutCanvas" width="120" height="120"></canvas>
+      <div style="margin-top:6px;font-family:'Share Tech Mono',monospace;font-size:10px;text-align:center;">
+        <span style="color:var(--gold);" id="pctLabel">79.6%</span>
+        <span style="color:var(--muted);"> Done</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── ROW 2: Main Tracker Table ── -->
+  <div class="tracker-section" style="grid-column:1 / span 3; grid-row:2;">
+    <div class="section-bar">
+      <span>📅 Habit Grid</span>
+      <button class="add-habit-btn" onclick="openAddHabit()">+ Add Habit</button>
+    </div>
+    <div style="overflow:auto;">
+      <table class="tracker-table" id="trackerTable"></table>
+    </div>
+  </div>
+
+  <!-- ── ROW 3: Mental State Chart ── -->
+  <div class="chart-panel" style="grid-column:1 / span 3; grid-row:3;">
+    <div class="chart-title">🧠 Mental State</div>
+    <div class="mood-row" style="margin-bottom:6px;">
+      <span class="mood-label">Mood</span>
+      <div id="moodValues" style="display:flex;gap:2px;flex:1;"></div>
+    </div>
+    <div class="mood-row">
+      <span class="mood-label">Motivation</span>
+      <div id="motivValues" style="display:flex;gap:2px;flex:1;"></div>
+    </div>
+    <div class="mood-chart-wrap" style="margin-top:8px;">
+      <canvas id="moodChart" height="100"></canvas>
+    </div>
+  </div>
+
+  <!-- ── ROW 4: Analysis + Top10 ── -->
+  <div class="analysis-panel" style="grid-column:1 / span 2; grid-row:4;">
+    <div class="analysis-title">📋 Analysis</div>
+    <table class="analysis-table" id="analysisTable">
+      <thead>
+        <tr>
+          <th>Habit</th>
+          <th>Goal</th>
+          <th>Actual</th>
+          <th>Left</th>
+          <th style="width:100px;">Progress</th>
+          <th>%</th>
+        </tr>
+      </thead>
+      <tbody id="analysisTbody"></tbody>
+    </table>
+  </div>
+
+  <div class="top10-panel" style="grid-column:3 / span 2; grid-row:4;">
+    <div class="top10-title">🏆 TOP 10 DAILY HABIT</div>
+    <div id="top10List"></div>
+  </div>
+
+</div><!-- /wrapper -->
+
+<!-- ── MODAL ── -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <h3 id="modalTitle">Add Habit</h3>
+    <input type="text" id="habitNameInput" placeholder="Habit name (e.g. Wake up at 06:00 🌅)">
+    <div class="modal-btns">
+      <button class="btn btn-gold" onclick="saveHabit()">Save</button>
+      <button class="btn btn-gray" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-red" id="deleteBtn" style="display:none" onclick="deleteHabit()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+// ══════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════
+const MONTHS = ["January","February","March","April","May","June",
+                "July","August","September","October","November","December"];
+const DOW_SHORT = ["Su","Mo","Tu","We","Th","Fr","Sa"];
+const HABIT_COLORS = ["hc0","hc1","hc2","hc3","hc4","hc5","hc6","hc7","hc8","hc9","hc10","hc11"];
+
+let state = {
+  year: 2026,
+  month: 0, // January
+  habits: [
+    "Wake up at 06:00 🌅",
+    "Meditation 🧘",
+    "GYM 🏋️",
+    "Cold Shower 🚿",
+    "Work 💼",
+    "Read 10 pages 📚",
+    "Learn a skill 🎯",
+    "No sugar 🍬",
+    "No alcohol 🍺",
+    "1H social media 📱",
+    "Planning 📋",
+    "Sleep before 11:00 🌙",
+  ],
+  // checks[habitIdx][dayNum] = true/false
+  checks: {},
+  mood:  [9,7,6,8,7,10,5,7,8,6,7,8,8,9,5,6,7,8,7,8,9,6,7,8,5,7,8,9,5,7,8],
+  motiv: [10,8,8,7,5,8,6,8,6,8,6,7,8,7,9,5,8,4,7,5,8,4,7,5,8,4,7,5,8,8,8],
+};
+
+// Seed initial checks
+(function seedChecks(){
+  const seed = [23,23,25,25,27,28,19,26,27,21,26,26];
+  // Simple deterministic fill: spread checked days
+  state.habits.forEach((h, hi) => {
+    const target = seed[hi] || 20;
+    const key = `${state.year}-${state.month}-${hi}`;
+    state.checks[key] = {};
+    // evenly spaced + some randomness by hi
+    let picked = new Set();
+    let step = Math.floor(31 / target);
+    let start = (hi % step) + 1;
+    for(let d = start; d <= 31 && picked.size < target; d += step) picked.add(d);
+    // fill remaining
+    for(let d = 1; d <= 31 && picked.size < target; d++) picked.add(d);
+    picked.forEach(d => { if(d<=31) state.checks[key][d] = true; });
+  });
+})();
+
+function getKey(hi){ return `${state.year}-${state.month}-${hi}`; }
+function daysInMonth(){ return new Date(state.year, state.month+1, 0).getDate(); }
+
+function isChecked(hi, day){
+  const k = getKey(hi);
+  return !!(state.checks[k] && state.checks[k][day]);
+}
+
+function toggleCheck(hi, day){
+  const k = getKey(hi);
+  if(!state.checks[k]) state.checks[k] = {};
+  state.checks[k][day] = !state.checks[k][day];
+  render();
+}
+
+// ══════════════════════════════════════════════
+//  CHARTS
+// ══════════════════════════════════════════════
+let dailyChartInst, weeklyChartInst, donutInst, moodChartInst;
+
+const CHART_DEFAULTS = {
+  color: '#888',
+  borderColor: '#444',
+  backgroundColor: 'transparent',
+};
+
+function getChartColors(){
+  return {
+    gold: '#c8a84b',
+    gold2: '#e8c87a',
+    green: '#5a8a50',
+    bg: '#2a2a2a',
+    gridLine: '#383838',
+    text: '#999',
+  };
+}
+
+function buildDailyChart(data){
+  const c = getChartColors();
+  const ctx = document.getElementById('dailyChart').getContext('2d');
+  if(dailyChartInst) dailyChartInst.destroy();
+  dailyChartInst = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: data.map((_,i) => i+1),
+      datasets: [{
+        data,
+        backgroundColor: data.map(v => v > 8 ? '#c8a84b' : '#4a4030'),
+        borderColor: '#5a5030',
+        borderWidth: 1,
+        borderRadius: 1,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: true,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { color: c.gridLine }, ticks: { color: c.text, font:{size:8}, maxTicksLimit:10 } },
+        y: { grid: { color: c.gridLine }, ticks: { color: c.text, font:{size:8} }, beginAtZero:true, max: state.habits.length }
+      }
+    }
+  });
+}
+
+function buildWeeklyChart(data){
+  const c = getChartColors();
+  const ctx = document.getElementById('weeklyChart').getContext('2d');
+  if(weeklyChartInst) weeklyChartInst.destroy();
+  weeklyChartInst = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: ['W1','W2','W3','W4','W5'],
+      datasets: [{
+        data,
+        backgroundColor: ['#c8a84b','#a89040','#887830','#686025','#484515'],
+        borderRadius: 3,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: true,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { color: c.gridLine }, ticks: { color: c.text, font:{size:9} } },
+        y: { grid: { color: c.gridLine }, ticks: { color: c.text, font:{size:8} }, beginAtZero:true }
+      }
+    }
+  });
+}
+
+function buildDonut(done, total){
+  const ctx = document.getElementById('donutCanvas').getContext('2d');
+  if(donutInst) donutInst.destroy();
+  const left = total - done;
+  donutInst = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      datasets: [{
+        data: [done, left],
+        backgroundColor: ['#c8a84b','#333'],
+        borderWidth: 0,
+        hoverOffset: 4,
+      }]
+    },
+    options: {
+      responsive: false,
+      cutout: '70%',
+      plugins: { legend: { display:false }, tooltip:{
+        callbacks:{label: ctx => ctx.dataIndex===0 ? `Done: ${done}` : `Left: ${left}`}
+      }}
+    }
+  });
+}
+
+function buildMoodChart(){
+  const c = getChartColors();
+  const days = daysInMonth();
+  const labels = Array.from({length:days},(_,i)=>i+1);
+  const ctx = document.getElementById('moodChart').getContext('2d');
+  if(moodChartInst) moodChartInst.destroy();
+  moodChartInst = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        {
+          label: 'Mood',
+          data: state.mood.slice(0,days),
+          borderColor: '#c8a84b',
+          backgroundColor: 'rgba(200,168,75,0.1)',
+          borderWidth: 2,
+          pointRadius: 3,
+          pointBackgroundColor: '#c8a84b',
+          tension: 0.4, fill: true,
+        },
+        {
+          label: 'Motivation',
+          data: state.motiv.slice(0,days),
+          borderColor: '#5080c0',
+          backgroundColor: 'rgba(80,128,192,0.1)',
+          borderWidth: 2,
+          pointRadius: 3,
+          pointBackgroundColor: '#5080c0',
+          tension: 0.4, fill: true,
+        }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display:true, labels:{ color:'#aaa', font:{size:10}, boxWidth:12 } }
+      },
+      scales: {
+        x: { grid:{color:c.gridLine}, ticks:{color:c.text, font:{size:7}, maxTicksLimit:16} },
+        y: { grid:{color:c.gridLine}, ticks:{color:c.text, font:{size:8}}, min:0, max:10 }
+      }
+    }
+  });
+}
+
+// ══════════════════════════════════════════════
+//  TABLE BUILDER
+// ══════════════════════════════════════════════
+function buildTable(){
+  const table = document.getElementById('trackerTable');
+  const days = daysInMonth();
+
+  // Compute week boundaries
+  const weeks = [];
+  let cur = [];
+  for(let d=1; d<=days; d++){
+    cur.push(d);
+    const dow = new Date(state.year, state.month, d).getDay(); // 0=Sun
+    if(dow === 6 || d === days){ weeks.push([...cur]); cur=[]; }
+  }
+
+  let html = '<thead>';
+
+  // Row 1: Week group headers
+  html += '<tr><th class="corner-cell" rowspan="3">My Habits</th>';
+  weeks.forEach((wk, wi) => {
+    html += `<th class="week-header" colspan="${wk.length}">Week ${wi+1}</th>`;
+  });
+  html += '</tr>';
+
+  // Row 2: Day-of-week
+  html += '<tr>';
+  for(let d=1; d<=days; d++){
+    const dow = new Date(state.year, state.month, d).getDay();
+    const abbr = DOW_SHORT[dow];
+    const cls = (dow===0||dow===6) ? 'dow-weekend' : 'dow-weekday';
+    html += `<th class="dow-cell ${cls}">${abbr}</th>`;
+  }
+  html += '</tr>';
+
+  // Row 3: Date numbers
+  html += '<tr>';
+  for(let d=1; d<=days; d++){
+    html += `<td class="date-cell">${d}</td>`;
+  }
+  html += '</tr></thead><tbody>';
+
+  // Habit rows
+  state.habits.forEach((habit, hi) => {
+    const altCls = hi % 2 === 1 ? ' row-alt' : '';
+    const colorCls = HABIT_COLORS[hi % HABIT_COLORS.length];
+    html += `<tr class="${altCls}">`;
+    html += `<td class="habit-name ${colorCls}" data-tip="Click to edit" onclick="openEditHabit(${hi})">${habit}</td>`;
+    for(let d=1; d<=days; d++){
+      const chk = isChecked(hi, d);
+      const cls = chk ? 'checked' : 'unchecked';
+      const sym = chk ? '✓' : '·';
+      html += `<td class="check-cell ${cls}" onclick="toggleCheck(${hi},${d})" data-tip="Day ${d}">${sym}</td>`;
+    }
+    html += '</tr>';
+  });
+
+  html += '</tbody>';
+  table.innerHTML = html;
+}
+
+// ══════════════════════════════════════════════
+//  ANALYSIS TABLE
+// ══════════════════════════════════════════════
+function buildAnalysis(){
+  const days = daysInMonth();
+  const tbody = document.getElementById('analysisTbody');
+  let html = '';
+  state.habits.forEach((habit, hi) => {
+    const actual = countChecked(hi);
+    const left = days - actual;
+    const pct = Math.round(actual / days * 100);
+    const barW = pct;
+    html += `<tr>
+      <td style="text-align:left;padding:2px 5px;font-family:'Exo 2',sans-serif;font-size:10px;">${habit}</td>
+      <td>${days}</td>
+      <td style="color:var(--green2)">${actual}</td>
+      <td style="color:#e07070">${left}</td>
+      <td class="progress-bar-cell">
+        <div class="progress-bar-bg">
+          <div class="progress-bar-inner" style="width:${barW}%;background:${pct>=80?'var(--green)':'var(--gold)'}"></div>
+        </div>
+      </td>
+      <td class="pct-cell">${pct}%</td>
+    </tr>`;
+  });
+  tbody.innerHTML = html;
+}
+
+// ══════════════════════════════════════════════
+//  TOP 10
+// ══════════════════════════════════════════════
+function buildTop10(){
+  const ranked = state.habits.map((h,i) => ({name:h, cnt:countChecked(i)}))
+    .sort((a,b) => b.cnt - a.cnt).slice(0,10);
+  const container = document.getElementById('top10List');
+  container.innerHTML = ranked.map((r,i) =>
+    `<div class="top10-row">
+      <span class="top10-num">${i+1}</span>
+      <span class="top10-name">${r.name}</span>
+      <span class="top10-cnt">${r.cnt}</span>
+    </div>`
+  ).join('');
+}
+
+// ══════════════════════════════════════════════
+//  MOOD VALUES
+// ══════════════════════════════════════════════
+function buildMoodValues(){
+  const days = daysInMonth();
+  const moodDiv = document.getElementById('moodValues');
+  const motivDiv = document.getElementById('motivValues');
+
+  moodDiv.innerHTML = state.mood.slice(0,days).map((v,i) =>
+    `<div class="mood-val" onclick="editMoodVal('mood',${i})">${v}</div>`
+  ).join('');
+
+  motivDiv.innerHTML = state.motiv.slice(0,days).map((v,i) =>
+    `<div class="mood-val" style="color:var(--blue)" onclick="editMoodVal('motiv',${i})">${v}</div>`
+  ).join('');
+}
+
+function editMoodVal(type, idx){
+  const arr = type === 'mood' ? state.mood : state.motiv;
+  const newVal = prompt(`Enter ${type} value for day ${idx+1} (1-10):`, arr[idx]);
+  if(newVal === null) return;
+  const v = Math.max(1, Math.min(10, parseInt(newVal)||arr[idx]));
+  arr[idx] = v;
+  render();
+}
+
+// ══════════════════════════════════════════════
+//  STATS
+// ══════════════════════════════════════════════
+function countChecked(hi){
+  const k = getKey(hi);
+  if(!state.checks[k]) return 0;
+  return Object.values(state.checks[k]).filter(Boolean).length;
+}
+
+function computeStats(){
+  const days = daysInMonth();
+  const goal = days * state.habits.length;
+  const done = state.habits.reduce((s,_,i) => s + countChecked(i), 0);
+  return { goal, done, left: goal - done };
+}
+
+function getDailyData(){
+  const days = daysInMonth();
+  return Array.from({length:days}, (_,i) => {
+    const d = i+1;
+    return state.habits.reduce((s,_,hi) => s + (isChecked(hi,d)?1:0), 0);
+  });
+}
+
+function getWeeklyData(){
+  const daily = getDailyData();
+  const weeks = [0,0,0,0,0];
+  daily.forEach((v,i) => {
+    const dow = new Date(state.year, state.month, i+1).getDay();
+    // week index: reset on Sunday
+    // simpler: count by sets of 7
+    weeks[Math.min(Math.floor(i/7), 4)] += v;
+  });
+  return weeks;
+}
+
+// ══════════════════════════════════════════════
+//  RENDER
+// ══════════════════════════════════════════════
+function render(){
+  const s = computeStats();
+  document.getElementById('statGoal').textContent = s.goal;
+  document.getElementById('statDone').textContent = s.done;
+  document.getElementById('statLeft').textContent = s.left;
+  const pct = s.goal > 0 ? (s.done/s.goal*100).toFixed(1) : 0;
+  document.getElementById('pctLabel').textContent = pct + '%';
+
+  buildTable();
+  buildAnalysis();
+  buildTop10();
+  buildMoodValues();
+  buildDailyChart(getDailyData());
+  buildWeeklyChart(getWeeklyData());
+  buildDonut(s.done, s.goal);
+  buildMoodChart();
+
+  // Update month title
+  document.getElementById('monthTitle').textContent = `- ${MONTHS[state.month]} -`;
+  document.getElementById('monthSel').value = state.month;
+  document.getElementById('yearSel').value = state.year;
+}
+
+// ══════════════════════════════════════════════
+//  MONTH NAVIGATION
+// ══════════════════════════════════════════════
+function changeMonth(delta){
+  state.month += delta;
+  if(state.month < 0){ state.month = 11; state.year--; }
+  if(state.month > 11){ state.month = 0; state.year++; }
+  ensureMoodArrays();
+  render();
+}
+
+function rebuildMonth(){
+  state.year = parseInt(document.getElementById('yearSel').value);
+  state.month = parseInt(document.getElementById('monthSel').value);
+  ensureMoodArrays();
+  render();
+}
+
+function ensureMoodArrays(){
+  const days = daysInMonth();
+  while(state.mood.length < days) state.mood.push(7);
+  while(state.motiv.length < days) state.motiv.push(7);
+}
+
+// ══════════════════════════════════════════════
+//  HABIT MANAGEMENT
+// ══════════════════════════════════════════════
+let editingHabitIdx = null;
+
+function openAddHabit(){
+  editingHabitIdx = null;
+  document.getElementById('modalTitle').textContent = 'Add New Habit';
+  document.getElementById('habitNameInput').value = '';
+  document.getElementById('deleteBtn').style.display = 'none';
+  document.getElementById('modalOverlay').classList.add('active');
+}
+
+function openEditHabit(hi){
+  editingHabitIdx = hi;
+  document.getElementById('modalTitle').textContent = 'Edit Habit';
+  document.getElementById('habitNameInput').value = state.habits[hi];
+  document.getElementById('deleteBtn').style.display = 'block';
+  document.getElementById('modalOverlay').classList.add('active');
+}
+
+function saveHabit(){
+  const name = document.getElementById('habitNameInput').value.trim();
+  if(!name) return;
+  if(editingHabitIdx === null){
+    state.habits.push(name);
+  } else {
+    state.habits[editingHabitIdx] = name;
+  }
+  closeModal();
+  render();
+}
+
+function deleteHabit(){
+  if(editingHabitIdx === null) return;
+  if(!confirm(`Delete "${state.habits[editingHabitIdx]}"?`)) return;
+  const k = getKey(editingHabitIdx);
+  delete state.checks[k];
+  state.habits.splice(editingHabitIdx, 1);
+  closeModal();
+  render();
+}
+
+function closeModal(){
+  document.getElementById('modalOverlay').classList.remove('active');
+}
+
+// Close modal on overlay click
+document.getElementById('modalOverlay').addEventListener('click', function(e){
+  if(e.target === this) closeModal();
+});
+
+// Keyboard shortcut
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape') closeModal();
+});
+
+// ══════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════
+ensureMoodArrays();
+render();
+</script>
+</body>
+</html>
